@@ -1,2 +1,0 @@
-\
-{% extends "base.html" %}{% block content %}<section class="formcard"><h1>Réclamation – {{c.contract_number}}</h1><form method="post">{{form.hidden_tag()}}{% for f in [form.sender,form.email,form.message] %}<label>{{f.label}}{{f(class_="field area" if f.name=="message" else "field")}}</label>{% endfor %}{{form.submit(class_="btn")}}</form></section>{% endblock %}
