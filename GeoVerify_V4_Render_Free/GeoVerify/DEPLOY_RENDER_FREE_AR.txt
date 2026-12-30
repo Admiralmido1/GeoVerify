@@ -1,0 +1,99 @@
+دليل نشر GeoVerify V4 على Render Free (للتجربة المؤقتة)
+====================================================
+
+مهم قبل البدء
+-------------
+- خطة Render Free مناسبة للاختبار فقط، وليست مناسبة لحفظ عقود حقيقية بشكل دائم.
+- خدمة الويب المجانية تتوقف بعد 15 دقيقة دون زيارات، وقد يستغرق أول فتح بعد التوقف نحو دقيقة.
+- نظام الملفات في خدمة Free مؤقت؛ لذلك لا تحفظ قاعدة SQLite داخل التطبيق على Render.
+- قاعدة Render PostgreSQL المجانية محدودة بـ 1GB وتنتهي بعد 30 يوماً، ثم توجد مهلة 14 يوماً للترقية قبل الحذف. صدّر البيانات أو رقِّ القاعدة قبل انتهاء المدة.
+- لا تستعمل بيانات زبناء حقيقية قبل إعداد قاعدة دائمة ونسخ احتياطية وحماية مناسبة.
+
+A) تجهيز GitHub
+---------------
+1. أنشئ حساباً في https://github.com/ إن لم يكن لديك حساب.
+2. أنشئ مستودعاً جديداً باسم GeoVerify واجعله Private.
+3. فك ضغط GeoVerify_V4_Render_Free.zip على حاسوب Windows.
+4. افتح المجلد الذي يحتوي على app.py وrequirements.txt وrender.yaml.
+5. ارفع محتويات هذا المجلد إلى جذر المستودع، وليس المجلد الأب الذي يحتوي على مجلد آخر.
+6. تأكد أن app.py وrender.yaml وrequirements.txt تظهر مباشرة في الصفحة الرئيسية للمستودع.
+
+B) إنشاء قاعدة بيانات تجريبية في Render
+--------------------------------------
+1. افتح https://dashboard.render.com/ وسجّل الدخول.
+2. اضغط New ثم PostgreSQL.
+3. اختر اسماً مثل geoverify-db.
+4. اختر Free إذا كان متاحاً في حسابك، والمنطقة نفسها التي ستختارها لخدمة الويب.
+5. أنشئ القاعدة وانتظر حتى تصبح Available.
+6. افتح صفحة قاعدة البيانات وانسخ Internal Database URL. لا تشارك هذا الرابط مع أحد لأنه يحتوي على بيانات اتصال سرية.
+
+C) إنشاء خدمة الويب المجانية
+-----------------------------
+1. من Render اضغط New ثم Blueprint.
+2. اربط حساب GitHub ثم اختر مستودع GeoVerify.
+3. في Blueprint Path اترك render.yaml إذا كان في جذر المستودع.
+4. راجع الخطة وتأكد أن خدمة الويب تظهر Free وليس Starter أو أي خطة مدفوعة.
+5. اضغط Deploy Blueprint.
+6. إذا لم يقرأ Blueprint، أنشئ Web Service يدوياً من New > Web Service واختر المستودع ثم أدخل:
+   Runtime: Python 3
+   Build Command: pip install -r requirements.txt
+   Start Command: gunicorn --bind 0.0.0.0:$PORT app:app
+   Instance Type: Free
+7. لا تضف Persistent Disk؛ فهو غير متاح لخدمة الويب المجانية.
+
+D) إضافة متغيرات البيئة
+-----------------------
+من صفحة خدمة geoverify افتح Environment وأضف أو تحقق من:
+
+GEOVERIFY_SECRET = قيمة عشوائية طويلة وسرية (أو القيمة التي أنشأها Blueprint تلقائياً)
+GEOVERIFY_HTTPS = 1
+GEOVERIFY_BRAND = GeoVerify
+GEOVERIFY_ADMIN_USER = اسم دخول تختاره
+GEOVERIFY_ADMIN_PASSWORD = كلمة مرور طويلة وفريدة
+GEOVERIFY_PUBLIC_URL = رابط الخدمة الفعلي، مثال https://geoverify.onrender.com
+DATABASE_URL = Internal Database URL الذي نسخته من قاعدة PostgreSQL
+
+لا تضع علامات اقتباس حول القيم. لا ترفع ملف .env إلى GitHub. بعد حفظ المتغيرات اختر Manual Deploy ثم Deploy latest commit إذا طلب Render ذلك.
+
+E) أول تشغيل وإنشاء المدير والجداول
+-----------------------------------
+هذه النسخة تنشئ الجداول وحساب المدير تلقائياً عند بدء التطبيق، بشرط ضبط GEOVERIFY_ADMIN_USER وGEOVERIFY_ADMIN_PASSWORD وDATABASE_URL قبل أول تشغيل ناجح.
+لا تحتاج إلى فتح Shell أو تنفيذ أمر init-db على Render Free.
+
+F) اختبار الموقع
+----------------
+1. افتح رابط الخدمة الذي يعرضه Render. لا تفترض أن الاسم سيكون geoverify.onrender.com؛ استخدم الرابط الفعلي المعروض في لوحة Render.
+2. افتح /login.
+3. سجّل الدخول باسم المستخدم وكلمة المرور اللذين أدخلتهما في Environment.
+4. أنشئ عقداً تجريبياً بأسماء زبناء متعددة: اكتب كل اسم في سطر منفصل.
+5. احفظ العقد وافتح صفحة التفاصيل ونزّل QR.
+6. تحقق من أن اسم ملف QR هو QR_LAHOUCINE EL HADIM.png.
+7. امسح QR بهاتفك باستعمال بيانات الهاتف وليس شبكة الحاسوب فقط.
+8. تأكد من ظهور جميع الزبناء والعبارة الفرنسية المطلوبة وحالة العقد والمرجع العقاري والخدمة والمساحة.
+
+G) ربط Blogger
+---------------
+Blogger لا يشغّل Flask أو قاعدة البيانات. اجعله واجهة تعريفية فقط، وضع رابط التحقق أو زر دخول إلى GeoVerify.
+1. افتح https://www.blogger.com/ واختر المدونة.
+2. Pages > New Page.
+3. اختر وضع HTML والصق الكود أدناه بعد استبدال الرابط بعنوان Render الحقيقي:
+
+<div style="text-align:center;padding:30px">
+  <h2 style="color:#0876b5">GeoVerify</h2>
+  <p>Vérification des contrats par code QR</p>
+  <a href="https://geoverify.onrender.com" target="_blank" rel="noopener"
+     style="display:inline-block;background:#0876b5;color:white;padding:14px 25px;border-radius:8px;text-decoration:none">
+     Accéder à GeoVerify
+  </a>
+</div>
+
+4. انشر الصفحة. استبدل الرابط في Blogger بالرابط الحقيقي الذي منحه Render.
+
+H) قبل استعماله فعلياً
+----------------------
+- لا تعتمد على Free لتخزين العقود على المدى الطويل.
+- صدّر PostgreSQL قبل اليوم الثلاثين، أو رقِّ القاعدة إلى خطة مدفوعة قبل انتهاء المدة.
+- عند الانتقال إلى استضافة دائمة، احتفظ بنسخة من قاعدة البيانات ثم انقلها بأمان.
+- غيّر كلمة مرور المدير فوراً إذا شُك في كشفها.
+- لا تنشر DATABASE_URL أو GEOVERIFY_SECRET أو كلمات المرور.
+- GeoVerify سجل تحقق مستقل، ولا يمثل مصادقة أو اعتماداً رسمياً من ONIGT.

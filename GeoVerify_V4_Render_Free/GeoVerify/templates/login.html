@@ -1,0 +1,2 @@
+\
+{% extends "base.html" %}{% block content %}<section class="formcard"><h1>Administration</h1><form method="post">{{form.hidden_tag()}}<label>{{form.username.label}}{{form.username(class_="field")}}</label><label>{{form.password.label}}{{form.password(class_="field")}}</label>{{form.submit(class_="btn")}}</form></section>{% endblock %}

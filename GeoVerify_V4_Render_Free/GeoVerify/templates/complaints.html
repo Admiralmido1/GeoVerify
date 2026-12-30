@@ -1,0 +1,2 @@
+\
+{% extends "base.html" %}{% block content %}<section class="formcard"><h1>Réclamations reçues</h1>{% for x in items %}<article class="complaint-item"><b>{{x.contract.contract_number}} – {{x.sender}}</b><p>{{x.message}}</p><small>{{x.email}} · {{x.created_at}}</small></article>{% else %}<p>Aucune réclamation.</p>{% endfor %}</section>{% endblock %}

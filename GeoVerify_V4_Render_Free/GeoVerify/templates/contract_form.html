@@ -1,0 +1,6 @@
+{% extends "base.html" %}{% block content %}
+<section class="formcard wide"><h1>Créer un contrat</h1><form method="post">{{ form.hidden_tag() }}
+{% for f in [form.contract_number,form.contract_date,form.city,form.client_name,form.engineer_name,form.land_reference,form.prestation,form.surface_m2,form.status,form.notes] %}
+<label>{{ f.label }}{% if f.name in ["notes", "client_name"] %}{{ f(class_="field area", rows="5" if f.name=="client_name" else "4", placeholder="Saisir un nom de client par ligne" if f.name=="client_name" else "") }}{% else %}{{ f(class_="field") }}{% endif %}{% for e in f.errors %}<small class="error">{{ e }}</small>{% endfor %}</label>
+{% endfor %}<p class="field-help">Pour ajouter plusieurs clients au même contrat, saisissez un nom par ligne. Tous les noms apparaîtront séparément sur la page publique de vérification.</p>
+{{ form.submit(class_="btn") }}</form></section>{% endblock %}
